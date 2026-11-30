@@ -1,0 +1,645 @@
+{
+  "snowflake_version": "10.42.104",
+  "region": "AWS_AP_SOUTH_1",
+  "warehouse_size": "X-Small",
+  "loading": {
+    "insert_by_name": {
+      "predicted": {
+        "rows": 32149,
+        "events": 26470,
+        "missing_events": 2625,
+        "duplicate_rows": 5679,
+        "unexpected_events": 0
+      },
+      "observed": {
+        "rows": 32149,
+        "events": 26470,
+        "missing_events": 2625,
+        "duplicate_rows": 5679,
+        "unexpected_events": 0
+      },
+      "matches_prediction": true
+    },
+    "copy_into": {
+      "predicted": {
+        "rows": 33090,
+        "events": 29095,
+        "missing_events": 0,
+        "duplicate_rows": 3995,
+        "unexpected_events": 0
+      },
+      "observed": {
+        "rows": 33090,
+        "events": 29095,
+        "missing_events": 0,
+        "duplicate_rows": 3995,
+        "unexpected_events": 0
+      },
+      "matches_prediction": true
+    },
+    "copy_into_merge": {
+      "predicted": {
+        "rows": 29095,
+        "events": 29095,
+        "missing_events": 0,
+        "duplicate_rows": 0,
+        "unexpected_events": 0
+      },
+      "observed": {
+        "rows": 29095,
+        "events": 29095,
+        "missing_events": 0,
+        "duplicate_rows": 0,
+        "unexpected_events": 0
+      },
+      "matches_prediction": true
+    },
+    "snowpipe": {
+      "predicted": {
+        "rows": 30361,
+        "events": 27457,
+        "missing_events": 1638,
+        "duplicate_rows": 2904,
+        "unexpected_events": 0
+      },
+      "observed": {
+        "rows": 30361,
+        "events": 27457,
+        "missing_events": 1638,
+        "duplicate_rows": 2904,
+        "unexpected_events": 0
+      },
+      "matches_prediction": true
+    },
+    "snowpipe_merge": {
+      "predicted": {
+        "rows": 27457,
+        "events": 27457,
+        "missing_events": 1638,
+        "duplicate_rows": 0,
+        "unexpected_events": 0
+      },
+      "observed": {
+        "rows": 27457,
+        "events": 27457,
+        "missing_events": 1638,
+        "duplicate_rows": 0,
+        "unexpected_events": 0
+      },
+      "matches_prediction": true
+    }
+  },
+  "matches_prediction": true,
+  "snowpipe_skipped_matches_prediction": true,
+  "copy_into_runs": [
+    {
+      "day": "2026-09-01",
+      "loaded": {
+        "events-2026-09-01.parquet": 2996
+      }
+    },
+    {
+      "day": "2026-09-02",
+      "loaded": {
+        "events-2026-09-02-resent.parquet": 2904,
+        "events-2026-09-02.parquet": 2904
+      }
+    },
+    {
+      "day": "2026-09-03",
+      "loaded": {
+        "events-2026-09-03.parquet": 3113
+      }
+    },
+    {
+      "day": "2026-09-04",
+      "loaded": {
+        "events-2026-09-04.parquet": 1091
+      }
+    },
+    {
+      "day": "2026-09-05",
+      "loaded": {
+        "events-2026-09-05.parquet": 2827,
+        "events-2026-09-04.parquet": 2729
+      }
+    },
+    {
+      "day": "2026-09-06",
+      "loaded": {
+        "events-2026-09-06.parquet": 1976
+      }
+    },
+    {
+      "day": "2026-09-07",
+      "loaded": {
+        "events-2026-09-07.parquet": 2862
+      }
+    },
+    {
+      "day": "2026-09-08",
+      "loaded": {
+        "events-2026-09-08.parquet": 3036,
+        "events-2026-09-06-late.parquet": 987
+      }
+    },
+    {
+      "day": "2026-09-09",
+      "loaded": {
+        "events-2026-09-09.parquet": 2775
+      }
+    },
+    {
+      "day": "2026-09-09",
+      "loaded": {}
+    },
+    {
+      "day": "2026-09-10",
+      "loaded": {
+        "events-2026-09-10.parquet": 2890
+      }
+    }
+  ],
+  "snowpipe_runs": [
+    {
+      "day": "2026-09-01",
+      "submitted": [
+        "events-2026-09-01.parquet"
+      ],
+      "skipped": [],
+      "loaded_so_far": [
+        {
+          "file": "events-2026-09-01.parquet",
+          "rows": 2996
+        }
+      ]
+    },
+    {
+      "day": "2026-09-02",
+      "submitted": [
+        "events-2026-09-02.parquet",
+        "events-2026-09-02-resent.parquet"
+      ],
+      "skipped": [],
+      "loaded_so_far": [
+        {
+          "file": "events-2026-09-01.parquet",
+          "rows": 2996
+        },
+        {
+          "file": "events-2026-09-02.parquet",
+          "rows": 2904
+        },
+        {
+          "file": "events-2026-09-02-resent.parquet",
+          "rows": 2904
+        }
+      ]
+    },
+    {
+      "day": "2026-09-03",
+      "submitted": [
+        "events-2026-09-03.parquet"
+      ],
+      "skipped": [],
+      "loaded_so_far": [
+        {
+          "file": "events-2026-09-01.parquet",
+          "rows": 2996
+        },
+        {
+          "file": "events-2026-09-02.parquet",
+          "rows": 2904
+        },
+        {
+          "file": "events-2026-09-02-resent.parquet",
+          "rows": 2904
+        },
+        {
+          "file": "events-2026-09-03.parquet",
+          "rows": 3113
+        }
+      ]
+    },
+    {
+      "day": "2026-09-04",
+      "submitted": [
+        "events-2026-09-04.parquet"
+      ],
+      "skipped": [],
+      "loaded_so_far": [
+        {
+          "file": "events-2026-09-01.parquet",
+          "rows": 2996
+        },
+        {
+          "file": "events-2026-09-02.parquet",
+          "rows": 2904
+        },
+        {
+          "file": "events-2026-09-02-resent.parquet",
+          "rows": 2904
+        },
+        {
+          "file": "events-2026-09-03.parquet",
+          "rows": 3113
+        },
+        {
+          "file": "events-2026-09-04.parquet",
+          "rows": 1091
+        }
+      ]
+    },
+    {
+      "day": "2026-09-05",
+      "submitted": [
+        "events-2026-09-05.parquet",
+        "events-2026-09-04.parquet"
+      ],
+      "skipped": [
+        "events-2026-09-04.parquet"
+      ],
+      "loaded_so_far": [
+        {
+          "file": "events-2026-09-01.parquet",
+          "rows": 2996
+        },
+        {
+          "file": "events-2026-09-02-resent.parquet",
+          "rows": 2904
+        },
+        {
+          "file": "events-2026-09-02.parquet",
+          "rows": 2904
+        },
+        {
+          "file": "events-2026-09-03.parquet",
+          "rows": 3113
+        },
+        {
+          "file": "events-2026-09-04.parquet",
+          "rows": 1091
+        },
+        {
+          "file": "events-2026-09-05.parquet",
+          "rows": 2827
+        }
+      ]
+    },
+    {
+      "day": "2026-09-06",
+      "submitted": [
+        "events-2026-09-06.parquet"
+      ],
+      "skipped": [],
+      "loaded_so_far": [
+        {
+          "file": "events-2026-09-01.parquet",
+          "rows": 2996
+        },
+        {
+          "file": "events-2026-09-02-resent.parquet",
+          "rows": 2904
+        },
+        {
+          "file": "events-2026-09-02.parquet",
+          "rows": 2904
+        },
+        {
+          "file": "events-2026-09-03.parquet",
+          "rows": 3113
+        },
+        {
+          "file": "events-2026-09-04.parquet",
+          "rows": 1091
+        },
+        {
+          "file": "events-2026-09-05.parquet",
+          "rows": 2827
+        },
+        {
+          "file": "events-2026-09-06.parquet",
+          "rows": 1976
+        }
+      ]
+    },
+    {
+      "day": "2026-09-07",
+      "submitted": [
+        "events-2026-09-07.parquet"
+      ],
+      "skipped": [],
+      "loaded_so_far": [
+        {
+          "file": "events-2026-09-01.parquet",
+          "rows": 2996
+        },
+        {
+          "file": "events-2026-09-02-resent.parquet",
+          "rows": 2904
+        },
+        {
+          "file": "events-2026-09-02.parquet",
+          "rows": 2904
+        },
+        {
+          "file": "events-2026-09-03.parquet",
+          "rows": 3113
+        },
+        {
+          "file": "events-2026-09-04.parquet",
+          "rows": 1091
+        },
+        {
+          "file": "events-2026-09-05.parquet",
+          "rows": 2827
+        },
+        {
+          "file": "events-2026-09-06.parquet",
+          "rows": 1976
+        },
+        {
+          "file": "events-2026-09-07.parquet",
+          "rows": 2862
+        }
+      ]
+    },
+    {
+      "day": "2026-09-08",
+      "submitted": [
+        "events-2026-09-08.parquet",
+        "events-2026-09-06-late.parquet"
+      ],
+      "skipped": [],
+      "loaded_so_far": [
+        {
+          "file": "events-2026-09-01.parquet",
+          "rows": 2996
+        },
+        {
+          "file": "events-2026-09-02.parquet",
+          "rows": 2904
+        },
+        {
+          "file": "events-2026-09-02-resent.parquet",
+          "rows": 2904
+        },
+        {
+          "file": "events-2026-09-03.parquet",
+          "rows": 3113
+        },
+        {
+          "file": "events-2026-09-04.parquet",
+          "rows": 1091
+        },
+        {
+          "file": "events-2026-09-05.parquet",
+          "rows": 2827
+        },
+        {
+          "file": "events-2026-09-06.parquet",
+          "rows": 1976
+        },
+        {
+          "file": "events-2026-09-07.parquet",
+          "rows": 2862
+        },
+        {
+          "file": "events-2026-09-08.parquet",
+          "rows": 3036
+        },
+        {
+          "file": "events-2026-09-06-late.parquet",
+          "rows": 987
+        }
+      ]
+    },
+    {
+      "day": "2026-09-09",
+      "submitted": [
+        "events-2026-09-09.parquet"
+      ],
+      "skipped": [],
+      "loaded_so_far": [
+        {
+          "file": "events-2026-09-01.parquet",
+          "rows": 2996
+        },
+        {
+          "file": "events-2026-09-02.parquet",
+          "rows": 2904
+        },
+        {
+          "file": "events-2026-09-02-resent.parquet",
+          "rows": 2904
+        },
+        {
+          "file": "events-2026-09-03.parquet",
+          "rows": 3113
+        },
+        {
+          "file": "events-2026-09-04.parquet",
+          "rows": 1091
+        },
+        {
+          "file": "events-2026-09-05.parquet",
+          "rows": 2827
+        },
+        {
+          "file": "events-2026-09-06.parquet",
+          "rows": 1976
+        },
+        {
+          "file": "events-2026-09-07.parquet",
+          "rows": 2862
+        },
+        {
+          "file": "events-2026-09-08.parquet",
+          "rows": 3036
+        },
+        {
+          "file": "events-2026-09-06-late.parquet",
+          "rows": 987
+        },
+        {
+          "file": "events-2026-09-09.parquet",
+          "rows": 2775
+        }
+      ]
+    },
+    {
+      "day": "2026-09-09",
+      "submitted": [
+        "events-2026-09-09.parquet"
+      ],
+      "skipped": [
+        "events-2026-09-09.parquet"
+      ],
+      "loaded_so_far": [
+        {
+          "file": "events-2026-09-01.parquet",
+          "rows": 2996
+        },
+        {
+          "file": "events-2026-09-02-resent.parquet",
+          "rows": 2904
+        },
+        {
+          "file": "events-2026-09-02.parquet",
+          "rows": 2904
+        },
+        {
+          "file": "events-2026-09-03.parquet",
+          "rows": 3113
+        },
+        {
+          "file": "events-2026-09-04.parquet",
+          "rows": 1091
+        },
+        {
+          "file": "events-2026-09-05.parquet",
+          "rows": 2827
+        },
+        {
+          "file": "events-2026-09-06.parquet",
+          "rows": 1976
+        },
+        {
+          "file": "events-2026-09-07.parquet",
+          "rows": 2862
+        },
+        {
+          "file": "events-2026-09-06-late.parquet",
+          "rows": 987
+        },
+        {
+          "file": "events-2026-09-08.parquet",
+          "rows": 3036
+        },
+        {
+          "file": "events-2026-09-09.parquet",
+          "rows": 2775
+        }
+      ]
+    },
+    {
+      "day": "2026-09-10",
+      "submitted": [
+        "events-2026-09-10.parquet"
+      ],
+      "skipped": [],
+      "loaded_so_far": [
+        {
+          "file": "events-2026-09-01.parquet",
+          "rows": 2996
+        },
+        {
+          "file": "events-2026-09-02-resent.parquet",
+          "rows": 2904
+        },
+        {
+          "file": "events-2026-09-02.parquet",
+          "rows": 2904
+        },
+        {
+          "file": "events-2026-09-03.parquet",
+          "rows": 3113
+        },
+        {
+          "file": "events-2026-09-04.parquet",
+          "rows": 1091
+        },
+        {
+          "file": "events-2026-09-05.parquet",
+          "rows": 2827
+        },
+        {
+          "file": "events-2026-09-06.parquet",
+          "rows": 1976
+        },
+        {
+          "file": "events-2026-09-07.parquet",
+          "rows": 2862
+        },
+        {
+          "file": "events-2026-09-06-late.parquet",
+          "rows": 987
+        },
+        {
+          "file": "events-2026-09-08.parquet",
+          "rows": 3036
+        },
+        {
+          "file": "events-2026-09-09.parquet",
+          "rows": 2775
+        },
+        {
+          "file": "events-2026-09-10.parquet",
+          "rows": 2890
+        }
+      ]
+    }
+  ],
+  "snowpipe_history": [
+    {
+      "file": "events-2026-09-01.parquet",
+      "status": "Loaded",
+      "rows": 2996
+    },
+    {
+      "file": "events-2026-09-02.parquet",
+      "status": "Loaded",
+      "rows": 2904
+    },
+    {
+      "file": "events-2026-09-02-resent.parquet",
+      "status": "Loaded",
+      "rows": 2904
+    },
+    {
+      "file": "events-2026-09-03.parquet",
+      "status": "Loaded",
+      "rows": 3113
+    },
+    {
+      "file": "events-2026-09-04.parquet",
+      "status": "Loaded",
+      "rows": 1091
+    },
+    {
+      "file": "events-2026-09-05.parquet",
+      "status": "Loaded",
+      "rows": 2827
+    },
+    {
+      "file": "events-2026-09-06.parquet",
+      "status": "Loaded",
+      "rows": 1976
+    },
+    {
+      "file": "events-2026-09-07.parquet",
+      "status": "Loaded",
+      "rows": 2862
+    },
+    {
+      "file": "events-2026-09-06-late.parquet",
+      "status": "Loaded",
+      "rows": 987
+    },
+    {
+      "file": "events-2026-09-08.parquet",
+      "status": "Loaded",
+      "rows": 3036
+    },
+    {
+      "file": "events-2026-09-09.parquet",
+      "status": "Loaded",
+      "rows": 2775
+    },
+    {
+      "file": "events-2026-09-10.parquet",
+      "status": "Loaded",
+      "rows": 2890
+    }
+  ]
+}

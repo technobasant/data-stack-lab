@@ -24,6 +24,8 @@ spark = ["pyspark==4.2.0"]
 # The Databricks project only: `uv sync --group databricks`. Needs a workspace; see
 # databricks/README.md.
 databricks = ["databricks-sdk==0.153.0", "databricks-sql-connector==4.6.0"]
+# The Snowflake project only: `uv sync --group snowflake`. Needs an account (key-pair auth).
+snowflake = ["snowflake-connector-python==5.2.0"]
 
 [tool.uv]
 package = false

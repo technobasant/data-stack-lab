@@ -12,12 +12,15 @@
 #   make spark       PySpark: re-running a day, small files, partition pruning (needs Java 17+)
 #   make databricks  Databricks: six loaders over ten days of deliveries, and a re-run on Delta
 #                    (needs a workspace: DATABRICKS_HOST, DATABRICKS_TOKEN, DATABRICKS_HTTP_PATH)
+#   make snowflake   Snowflake: five loaders (COPY INTO, Snowpipe, INSERT, MERGE) over the same
+#                    ten days of deliveries (needs an account: SNOWFLAKE_ACCOUNT, SNOWFLAKE_USER,
+#                    SNOWFLAKE_PRIVATE_KEY_FILE, SNOWFLAKE_ROLE, SNOWFLAKE_WAREHOUSE, SNOWFLAKE_DATABASE)
 #   make check       ruff + generator tests
 #   make verify      every offline check CI runs (see the verify: target below for what's skipped)
 #
 # DBT="uvx --from dbt-oss==2.0.8 dbt" make warehouse   runs the same project on dbt v2.
 #
-# Unlike `all`, the airflow/quality/spark/databricks targets above write results/*.json
+# Unlike `all`, the airflow/quality/spark/databricks/snowflake targets above write results/*.json
 # rather than checking them; CI runs the same scripts with --check instead, which fails
 # on any difference. `make verify` runs the --check forms, the way CI does.
 
@@ -25,7 +28,7 @@ SHELL := /usr/bin/env bash
 SCALE ?= lab
 SEED ?= 7
 
-.PHONY: setup data warehouse measure mutants docs all airflow airflow-scheduler quality spark databricks check verify clean
+.PHONY: setup data warehouse measure mutants docs all airflow airflow-scheduler quality spark databricks snowflake check verify clean
 
 setup:
 	uv sync
@@ -74,6 +77,9 @@ databricks: data
 	uv sync --group databricks
 	uv run python databricks/run.py
 
+snowflake: data
+	uv run --with snowflake-connector-python==5.2.0 python snowflake/run.py
+
 check:
 	uv run ruff check .
 	uv run ruff format --check .
@@ -85,7 +91,9 @@ check:
 # instead of written plain. Skipped, because they are not offline: the Databricks
 # project's workspace-only steps (databricks/run.py with no --plan, and
 # databricks/dbt_build.py), which need a workspace and credentials and are not run in
-# CI either — CI checks only databricks/run.py --plan --check, which this runs.
+# CI either — CI checks only databricks/run.py --plan --check, which this runs. The
+# Snowflake project is the same: snowflake/run.py with no --plan needs an account, and CI
+# checks only snowflake/run.py --plan --check, which this runs.
 verify: data
 	uv run ruff format --check .
 	uv run ruff check .
@@ -101,6 +109,7 @@ verify: data
 	uv sync --group spark
 	uv run python spark/run.py --check
 	uv run python databricks/run.py --plan --check
+	uv run python snowflake/run.py --plan --check
 
 clean:
 	rm -rf data dbt/target dbt/logs

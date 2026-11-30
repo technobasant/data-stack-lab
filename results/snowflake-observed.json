@@ -1,0 +1,21 @@
+{
+  "note": "one run; not compared",
+  "snowpipe_seconds_per_run": [
+    18.3,
+    16.6,
+    16.8,
+    16.8,
+    16.9,
+    16.5,
+    16.5,
+    16.7,
+    22.2,
+    0.6,
+    11.2
+  ],
+  "load_insert_by_name_s": 5.2,
+  "load_copy_into_s": 6.3,
+  "load_copy_into_merge_s": 4.7,
+  "load_snowpipe_s": 169.0,
+  "load_snowpipe_merge_s": 5.8
+}

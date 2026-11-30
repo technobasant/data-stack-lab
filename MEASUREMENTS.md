@@ -48,6 +48,7 @@ Runs were made on 2026-10-18 unless stated otherwise.
 | Generator | NumPy 2.5.4, PyArrow 26.0.0 |
 | Airflow | Apache Airflow 3.3.2 (the `airflow` dependency group), SQLite metadata database |
 | Databricks | Free Edition: Databricks SQL 2026.39 on the serverless Starter Warehouse (2X-Small), serverless Lakeflow pipelines (run on 2026-10-19) |
+| Snowflake | Enterprise 10.42 on AWS: an X-Small warehouse, a named internal stage, Snowpipe through its REST API; snowflake-connector-python 5.2.0, dbt-snowflake 1.12.5 (run on 2026-11-30) |
 
 Only the timings (tier 3) depend on the host. Every tier-1 figure is a count over
 generated data (fixed seed) and is identical on any machine; CI (Ubuntu) reproduces those files byte
@@ -515,3 +516,97 @@ snapshot run took 22–31 s on the 2X-Small warehouse against about 2.5 s on Duc
 the build 97 s against 3.6 s; the warehouse runs each statement remotely, so most of that is
 per-statement latency, not work.
 
+## Snowflake: loading files that change, and the dbt project
+
+Source: [`results/snowflake.json`](results/snowflake.json), written by
+[`snowflake/run.py`](snowflake/run.py) in one run on 2026-11-30 on Snowflake Enterprise
+10.42 (AWS), an X-Small warehouse, driven from the host above with
+snowflake-connector-python 5.2.0 and key-pair authentication. The account run cannot be
+repeated in CI. What CI does check: [`results/snowflake-plan.json`](results/snowflake-plan.json),
+the deliveries, every loader's outcome and the paths Snowpipe skips, predicted from the
+documented semantics (`run.py --plan --check`, exact), and that the recorded run equals the
+prediction (`tests/test_snowflake.py`). Times are in
+[`results/snowflake-observed.json`](results/snowflake-observed.json), never compared.
+
+**Deliveries.** The Databricks project's, file for file and in the same order (the same
+`schedule()` and file versions): 29,095 events over ten days, with the four incidents
+above. Each delivery is a `PUT` to a named internal stage under `events/`, with
+`AUTO_COMPRESS = FALSE` and `OVERWRITE = TRUE`, so the 5 September correction replaces
+`events-2026-09-04.parquet` in place. The file format is parquet with
+`USE_LOGICAL_TYPE = TRUE`.
+
+**Loaders,** run in this order after each delivery:
+
+- `insert_by_name`: `INSERT INTO … SELECT … FROM @stage/events/ (PATTERN => '.*events-<run day>.*[.]parquet')`.
+- `copy_into`: `COPY INTO … FROM @stage/events/ MATCH_BY_COLUMN_NAME = CASE_INSENSITIVE`.
+- `copy_into_merge`: `MERGE` from `copy_into` on `event_id`, insert when not matched.
+- `snowpipe`: a pipe without auto-ingest over the same folder. After each run's `PUT`s, the
+  files delivered in that run are submitted to the pipe's REST endpoint (`insertFiles`,
+  with `showSkippedFiles`); on the 9 September re-run the day's file is submitted again.
+  The run waits until the pipe has no pending files and its load history shows every
+  accepted file loaded, so the truncated file was loaded before its correction was staged.
+- `snowpipe_merge`: the same `MERGE`, from `snowpipe`.
+
+**Scoring** as for Databricks. No loader produced an event that was not sent.
+
+| Loader | Rows | Events | Missing | Duplicate rows |
+|---|---:|---:|---:|---:|
+| `insert_by_name` | 32,149 | 26,470 | 2,625 | 5,679 |
+| `copy_into` | 33,090 | 29,095 | 0 | 3,995 |
+| `copy_into_merge` | 29,095 | 29,095 | 0 | 0 |
+| `snowpipe` | 30,361 | 27,457 | 1,638 | 2,904 |
+| `snowpipe_merge` | 27,457 | 27,457 | 1,638 | 0 |
+
+Accounting as for Databricks: `copy_into` ends like Auto Loader with `allowOverwrites`
+(3,995 = the resent 2,904 + the first 1,091 rows read again with the corrected file), and
+Snowpipe like `COPY INTO` and Auto Loader there (1,638 = the 60% of 4 September the
+truncated upload lost). `COPY INTO` loaded `events-2026-09-04.parquet` twice: 1,091 rows on
+4 September, 2,729 on 5 September. The Snowpipe API reported two skipped paths, both
+predicted: `events-2026-09-04.parquet` on 5 September and `events-2026-09-09.parquet` on the
+9 September re-run.
+
+**The semantics relied on.** `COPY INTO`: "the command ignores staged data files that were
+already loaded into the table. To reload the data, you must either specify `FORCE = TRUE`
+or modify the file and stage it again, which generates a new checksum"; its load metadata
+holds each file's name, size and ETag and expires after 64 days
+([COPY INTO](https://docs.snowflake.com/en/sql-reference/sql/copy-into-table),
+[load metadata](https://docs.snowflake.com/en/user-guide/data-load-considerations-load)).
+Snowpipe: each pipe keeps a record of the files it processed in the last 14 days and
+"ignores any staged file whose path and name match a file in this record, even if the file
+was modified and has a different ETag"; bulk loads keep separate metadata on the table
+([Snowpipe](https://docs.snowflake.com/en/user-guide/data-load-snowpipe-intro)).
+
+**Observed.** Snowpipe took about 17 s from submission to loaded per run (169 s over the
+11 runs, at a 5-second polling interval); `INSERT`, `COPY INTO` and each `MERGE` 5–6 s each
+in total.
+
+**Limits.** Small files and one account. As on Databricks, the counts follow from the
+documented semantics and do not depend on scale; timings do and are not compared.
+Auto-ingest from an internal stage (in preview) and from S3 event notifications was not
+tested; both use the same pipe load metadata. Load metadata expiry (64 and 14 days) was
+not tested.
+
+**The dbt project on Snowflake.** Source:
+[`results/dbt-snowflake.json`](results/dbt-snowflake.json), written by
+[`snowflake/dbt_build.py`](snowflake/dbt_build.py) on 2026-11-30 with dbt-snowflake 1.12.5
+(dbt Core 1.12.5, run through `uvx`) on the same X-Small warehouse. The raw parquet files
+were staged and loaded with `COPY INTO` into tables created from `INFER_SCHEMA` with
+uppercased column names; each of the 13 extracts replaced `RAW.ACCOUNTS` before its
+`dbt snapshot`; then `dbt build --exclude resource_type:snapshot`. The model and revenue
+questions of `scripts/measure.py` were asked of the Snowflake marts, with `COUNT_IF` and
+`IFF` in place of `FILTER (WHERE …)` and an inline window in place of a named `WINDOW`
+clause, which Snowflake rejects (001003); plus revenue by plan, compared plan by plan.
+
+| | DuckDB, published | Snowflake |
+|---|---:|---:|
+| Models / data tests / unit tests passing | 11 / 46 / 3 | 11 / 46 / 3 |
+| Accounts, account versions, versions identical to the previous one | 1,000, 1,521, 33 | 1,000, 1,521, 33 |
+| Invoices, revenue | 5,048, $1,010,202 | 5,048, $1,010,202 |
+| Invoices on the plan they billed: Type 2, Type 1 | 5,048, 4,175 | 5,048, 4,175 |
+| Revenue on the wrong plan: Type 2, Type 1 | $0, $152,227 | $0, $152,227 |
+| Revenue by plan, Type 2 and true: free, team, business, enterprise | $0, $140,581, $325,166, $544,455 | the same |
+
+No change to the project. Without `USE_LOGICAL_TYPE = TRUE`, `INFER_SCHEMA` typed the
+parquet timestamps as `NUMBER(38,0)`. Observed: a snapshot run took 6–9 s on the X-Small
+warehouse and the build 13 s, against 22–31 s and 97 s on the Databricks 2X-Small
+warehouse and about 2.5 s and 3.6 s on DuckDB locally.

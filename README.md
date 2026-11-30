@@ -1,10 +1,10 @@
 # data-stack-lab
 
-Hands-on data engineering projects, one per tool: dbt, Airflow, data quality, Spark and Databricks so far; Snowflake, Kafka, AWS and BigQuery next.
+Hands-on data engineering projects, one per tool: dbt, Airflow, data quality, Spark, Databricks and Snowflake so far; Kafka, AWS and BigQuery next.
 
 [![ci](https://github.com/technobasant/data-stack-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/technobasant/data-stack-lab/actions/workflows/ci.yml)
 
-Every project uses the same generated SaaS data, runs with one command, and has its results checked in CI. The Databricks project needs a workspace, so CI checks its prediction and the recorded run instead of re-running it.
+Every project uses the same generated SaaS data, runs with one command, and has its results checked in CI. The Databricks and Snowflake projects need an account, so CI checks their predictions and the recorded runs instead of re-running them.
 
 ## For architects
 
@@ -17,6 +17,7 @@ One finding per project, with every number already published below or in [MEASUR
 | Missing rows leave no bad row for a row-level check to catch | Row-level checks only (not null, unique, accepted values) | 3 incidents removed 3,362 rows from a day's delivery with 0 bad rows produced | Manifest totals, and volume/per-platform-share batch checks | dbt test + CI (`quality/run.py --check`) |
 | A one-day re-run deletes the other 364 | `partitionOverwriteMode=static` (Spark's default) with `mode("overwrite")` | 333,082 rows across 365 partitions became 1,070 rows in 1 | `partitionOverwriteMode=dynamic` | CI (`spark/run.py --check`); a job setting, not a dbt or pipeline check |
 | A corrected re-upload under the same file name is never re-read | `COPY INTO` / Auto Loader's exactly-once file tracking | 1,638 of 29,095 events stayed missing until `allowOverwrites` + `MERGE` | `cloudFiles.allowOverwrites = true`, plus `MERGE` on the event key | CI checks the prediction (`databricks/run.py --plan --check`); the workspace run is recorded once, not CI-checked |
+| The same corrected re-upload, on Snowflake | `COPY INTO`'s checksum-based load metadata; Snowpipe's path-based load metadata | `COPY INTO` reloaded the fix in full: 0 missing, 3,995 duplicate rows. Snowpipe skipped it: 1,638 missing | `COPY INTO` plus `MERGE` on the event key; for Snowpipe, the fix under a new name | CI checks the prediction (`snowflake/run.py --plan --check`); the account run is recorded once, not CI-checked |
 | A contract written for one warehouse doesn't build on another | `varchar` as the declared contract type | First build failed (`DATATYPE_MISSING_SIZE`); one change (`varchar` → `string`) fixed it, with the published revenue figures identical | Declare `string`, not `varchar` (the same on DuckDB, Databricks, Snowflake and BigQuery) | dbt contract enforcement; recorded once (`results/dbt-databricks.json`), not CI-checked |
 
 Case study: [basantbhattarai.com.np/work/data-stack-lab](https://basantbhattarai.com.np/work/data-stack-lab/). Write-ups, in order:
@@ -36,6 +37,7 @@ Case study: [basantbhattarai.com.np/work/data-stack-lab](https://basantbhattarai
 | [`quality/`](quality) | A month of daily deliveries with nine realistic defects (a duplicate file, nulls, a renamed column, a truncated upload, local time labelled UTC, a new event type, a silent platform, orphan keys, a late third), checked in dbt by contract, row tests, batch tests and control totals, under a block and a quarantine policy. | Blocking let **0 of 3,198** bad rows through and held 19,545 good ones; quarantine let 87 through and held 12,865. The three losses that left no bad rows (3,362 rows missing from the day's delivery, 1,040 of them delivered two days late) were caught only by control totals, volume and per-platform share. |
 | [`spark/`](spark) | A PySpark 4.2 batch job (a daily usage rollup written as Parquet partitioned by day) and three defaults it trips over: re-running one day, the files a partitioned write produces, and partition pruning. | Re-running one day with Spark's default `static` overwrite left **1 of 365** daily partitions; `dynamic` kept all 365. A partitioned write produced 5,970 files for a month with AQE off and 1,460 for the year with AQE on; repartitioning by the partition column gave one file a day. |
 | [`databricks/`](databricks) | Ten days of event files delivered into a Unity Catalog volume with a resent duplicate, a truncated upload corrected under the same name, a late file and a repeated run, loaded six ways (`INSERT … read_files`, `COPY INTO`, Auto Loader in a Lakeflow pipeline, each with and without `MERGE`); then one day of the Spark rollup re-run on Delta five ways, and the dbt project built there. | `COPY INTO` and Auto Loader never read the corrected file: **1,638 events** stayed missing. Only Auto Loader with `allowOverwrites` followed by a `MERGE` on the event key ended with exactly the 29,095 events sent. On Delta, `INSERT OVERWRITE`, even with `PARTITION (activity_date)`, left 1 of 365 days, and `RESTORE` brought them back. The dbt project built on Databricks after one change (contract types `varchar` → `string`) and gave the published revenue figures exactly. |
+| [`snowflake/`](snowflake) | The same ten days of event files delivered into an internal stage, loaded five ways (`INSERT … FROM @stage`, `COPY INTO`, Snowpipe through its REST API, each file-tracking loader with and without `MERGE`), and the dbt project built there. | The two loaders failed in opposite directions on the corrected file: `COPY INTO` loaded it again in full (**3,995** duplicate rows, nothing missing); Snowpipe skipped it (**1,638 events** missing). Only `COPY INTO` followed by a `MERGE` on the event key ended with exactly the 29,095 events sent. The dbt project built with no change and gave the published revenue figures exactly, plan by plan. |
 
 ## The data
 
@@ -67,10 +69,11 @@ make airflow   # the Airflow project: September backfilled four ways through the
 make quality   # the data-quality project: September delivered with nine defects, two policies
 make spark     # the Spark project: re-running a day, small files, pruning (needs Java 17+)
 make databricks  # the Databricks project (needs a workspace; see databricks/README.md)
+make snowflake   # the Snowflake project (needs an account; see snowflake/README.md)
 make verify    # every offline check CI runs, the --check way, against a fresh dataset
 ```
 
-`make all` builds and checks the dbt project's figures the way CI does, on both dbt engines (`scripts/measure.py --check`, `scripts/mutants.py --check`). `make airflow`, `make quality` and `make spark` write their results/*.json rather than checking them; CI runs the same harnesses with `--check` instead, which fails on any difference. `make verify` runs every one of those checks, against a fresh dataset, the way CI does. Each takes a few minutes; the Spark run about ten. For Databricks, CI runs `databricks/run.py --plan --check`, which needs no workspace.
+`make all` builds and checks the dbt project's figures the way CI does, on both dbt engines (`scripts/measure.py --check`, `scripts/mutants.py --check`). `make airflow`, `make quality` and `make spark` write their results/*.json rather than checking them; CI runs the same harnesses with `--check` instead, which fails on any difference. `make verify` runs every one of those checks, against a fresh dataset, the way CI does. Each takes a few minutes; the Spark run about ten. For Databricks and Snowflake, CI runs `databricks/run.py --plan --check` and `snowflake/run.py --plan --check`, which need no account.
 
 ## Results: dimensional modelling in dbt
 
@@ -186,6 +189,23 @@ From [`results/databricks.json`](results/databricks.json), one run on Databricks
 | Models, data tests, unit tests | 11, 46 and 3, all passing, after one change: contract types `varchar` → `string` |
 | The published revenue figures | identical: 5,048 of 5,048 invoices on the plan they billed; $152,227 on the wrong plan with Type 1 |
 
+## Results: Snowflake
+
+From [`results/snowflake.json`](results/snowflake.json), one run on Snowflake Enterprise 10.42 (AWS, X-Small warehouse); the prediction it matched is [`results/snowflake-plan.json`](results/snowflake-plan.json). Method in [MEASUREMENTS.md](MEASUREMENTS.md#snowflake-loading-files-that-change-and-the-dbt-project), project in [`snowflake/`](snowflake).
+
+| Loader, after ten days (29,095 events sent) | Rows | Events missing | Duplicate rows |
+|---|---:|---:|---:|
+| `INSERT … FROM @stage` by file name | 32,149 | 2,625 | 5,679 |
+| `COPY INTO` | 33,090 | 0 | **3,995** |
+| `COPY INTO` + `MERGE` | 29,095 | 0 | 0 |
+| Snowpipe | 30,361 | **1,638** | 2,904 |
+| Snowpipe + `MERGE` | 27,457 | **1,638** | 0 |
+
+| The dbt project on Snowflake (dbt-snowflake 1.12.5) | Result |
+|---|---|
+| Models, data tests, unit tests | 11, 46 and 3, all passing, with no change to the project |
+| The published revenue figures | identical: 5,048 of 5,048 invoices on the plan they billed; $152,227 on the wrong plan with Type 1; revenue by plan to the cent |
+
 ## Decisions
 
 ### dbt
@@ -220,9 +240,10 @@ airflow/            the DAGs and the backfill harness
 quality/            the data-quality harness; dbt/models/quality holds the checks
 spark/              the PySpark job and its three experiments
 databricks/         six loaders on a Unity Catalog volume, and a re-run on Delta
+snowflake/          five loaders on an internal stage, and the dbt project on Snowflake
 scripts/            warehouse.py (load + replay + build), measure.py, mutants.py
 results/            published measurements; CI checks them
-tests/              the generator's rules, the DAGs, the recorded Databricks run (pytest)
+tests/              the generator's rules, the DAGs, the recorded Databricks and Snowflake runs (pytest)
 ```
 
 ## Licence

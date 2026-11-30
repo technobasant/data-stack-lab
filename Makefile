@@ -78,7 +78,7 @@ databricks: data
 	uv run python databricks/run.py
 
 snowflake: data
-	uv run --with snowflake-connector-python==5.2.0 python snowflake/run.py
+	uv run --group snowflake python snowflake/run.py
 
 check:
 	uv run ruff check .

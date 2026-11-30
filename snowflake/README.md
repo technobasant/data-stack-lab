@@ -40,7 +40,8 @@ producer's fix lands on opposite sides of them:
 
 Both handled the late file and the repeated run (the 9 Sep re-run loaded nothing). Neither
 caught the re-sent duplicate by itself; that took the `MERGE`. Snowflake documents the
-remedies for Snowpipe: send the fix under a new name, or load it with `COPY INTO`.
+remedies for Snowpipe: send the fix under a new name, or load it with `COPY INTO`, in either case after deleting
+the rows the first upload loaded, or they are counted twice.
 
 As on Databricks, every outcome, and the paths Snowpipe would skip, is first predicted from
 the documented semantics alone (`run.py --plan`, which CI re-checks exactly); the account
@@ -86,7 +87,7 @@ uv run python snowflake/run.py --plan --check              # what CI runs: deliv
 Needs `SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_USER`, `SNOWFLAKE_PRIVATE_KEY_FILE` (an unencrypted
 PKCS#8 key registered on the user), `SNOWFLAKE_ROLE`, `SNOWFLAKE_WAREHOUSE` and
 `SNOWFLAKE_DATABASE`. The role needs to create schemas in that database. The delivery test
-replaces the schema `DELIVERIES` (a stage, a file format, five tables and a pipe, which it
-drops at the end). `dbt_build.py` keeps `RAW` and its stage, and drops `STAGING`,
+replaces the schema `DELIVERIES` (a stage, a file format, five tables and a pipe); it drops
+the pipe at the end and leaves the stage and tables for inspection. `dbt_build.py` keeps `RAW` and its stage, and drops `STAGING`,
 `SNAPSHOTS`, `MARTS` and `QUALITY` with `CASCADE` before rebuilding them. Snowpipe's REST
 API authenticates with the same key pair; the role must be the user's default role.

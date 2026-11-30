@@ -44,7 +44,7 @@ DATA = Path(os.environ.get("DATA_DIR", ROOT / "data"))
 RESULT = ROOT / "results" / "dbt-snowflake.json"
 DUCKDB_RESULT = ROOT / "results" / "dbt-scd2.json"
 DBT_DIR = ROOT / "dbt"
-DB = os.environ.get("SNOWFLAKE_DATABASE", "DPA_POC")
+DB = os.environ.get("SNOWFLAKE_DATABASE", "")
 STAGE = f"{DB}.RAW.FILES"
 PARQUET = f"{DB}.RAW.PARQUET_LOGICAL"
 SOURCES = ("plans", "users", "invoices", "events")
@@ -182,7 +182,8 @@ select count(*) as invoices,
        count_if(type1_plan = true_plan) as type1_invoices_right,
        coalesce(sum(iff(type2_plan <> true_plan, amount_usd, null)), 0)::double
            as type2_usd_on_wrong_plan,
-       sum(iff(type1_plan <> true_plan, amount_usd, null))::double as type1_usd_on_wrong_plan
+       coalesce(sum(iff(type1_plan <> true_plan, amount_usd, null)), 0)::double
+           as type1_usd_on_wrong_plan
 from attributed
 """
 
@@ -258,6 +259,8 @@ def compare(got: dict, duck: dict) -> tuple[dict, dict]:
 
 
 def main() -> None:
+    if not DB:
+        raise SystemExit("SNOWFLAKE_DATABASE is not set: the database whose schemas this replaces")
     sf = Snowflake()
     sf.sql(f"CREATE SCHEMA IF NOT EXISTS {DB}.RAW")
     for schema in LAYERS:

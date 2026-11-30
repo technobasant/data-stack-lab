@@ -576,9 +576,9 @@ Snowpipe: each pipe keeps a record of the files it processed in the last 14 days
 was modified and has a different ETag"; bulk loads keep separate metadata on the table
 ([Snowpipe](https://docs.snowflake.com/en/user-guide/data-load-snowpipe-intro)).
 
-**Observed.** Snowpipe took about 17 s from submission to loaded per run (169 s over the
-11 runs, at a 5-second polling interval); `INSERT`, `COPY INTO` and each `MERGE` 5–6 s each
-in total.
+**Observed.** Snowpipe took about 17 s from submission to loaded for each of the 10 runs that
+loaded a file (169 s over all 11 runs, at a 5-second polling interval); `INSERT`, `COPY INTO`
+and the two `MERGE` loaders took 4.7 to 6.3 s each in total.
 
 **Limits.** Small files and one account. As on Databricks, the counts follow from the
 documented semantics and do not depend on scale; timings do and are not compared.

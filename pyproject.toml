@@ -20,10 +20,10 @@ dev = ["pytest>=8", "ruff>=0.14"]
 # the dbt project does not pull in a scheduler.
 airflow = ["apache-airflow==3.3.2"]
 # The Spark project only: `uv sync --group spark`. Needs Java 17 or later.
-spark = ["pyspark==4.2.0"]
+spark = ["pyspark==4.2.1"]
 # The Databricks project only: `uv sync --group databricks`. Needs a workspace; see
 # databricks/README.md.
-databricks = ["databricks-sdk==0.153.0", "databricks-sql-connector==4.6.0"]
+databricks = ["databricks-sdk==0.171.0", "databricks-sql-connector==4.10.0"]
 # The Snowflake project only: `uv sync --group snowflake`. Needs an account (key-pair auth).
 snowflake = ["snowflake-connector-python==5.2.0"]
 

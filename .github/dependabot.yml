@@ -1,5 +1,9 @@
 # Weekly, grouped updates. The three-day cooldown matches the exclude-newer guard in
 # pyproject.toml: nothing younger than three days is proposed.
+#
+# The engines a measurement names (MEASUREMENTS.md, the CI job names) take patch releases
+# only. A new minor or major version of DuckDB, Airflow or PySpark is a new measurement: bump
+# it by hand, re-run the project, and update the figures and the names together.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -20,3 +24,10 @@ updates:
     groups:
       python:
         patterns: ["*"]
+    ignore:
+      - dependency-name: duckdb
+        update-types: ["version-update:semver-major"]
+      - dependency-name: apache-airflow
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: pyspark
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]

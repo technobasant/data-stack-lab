@@ -5,7 +5,7 @@ The Spark project of [data-stack-lab](..). One batch job, a daily usage rollup
 partitioned by day), and three things it gets wrong with Spark's defaults. Method and
 figures: [MEASUREMENTS](../MEASUREMENTS.md#pyspark-re-running-a-day-small-files-pruning).
 
-PySpark 4.2.0 on Java 17, `local[4]`, `spark.sql.shuffle.partitions` at its default of 200.
+PySpark 4.2.1 on Java 17 (first recorded on 4.2.0; the counts are identical), `local[4]`, `spark.sql.shuffle.partitions` at its default of 200.
 
 ## 1. Re-running one day deleted the other 364
 

@@ -365,6 +365,8 @@ Source: [`results/spark.json`](results/spark.json), written by
 [`results/spark-observed.json`](results/spark-observed.json): one run on the host above,
 recorded and never compared. Runs were made on 2026-10-18 with PySpark 4.2.0 on Zulu
 OpenJDK 17.0.20, `local[4]`, `spark.sql.shuffle.partitions` = 200, session time zone UTC.
+Re-run on 2026-12-24 with PySpark 4.2.1 (Zulu OpenJDK 17.0.21): every compared count was
+identical, so the record now names 4.2.1.
 
 **The job.** Read `raw/events.parquet`, keep the first delivery of each `event_id`, and
 count events and distinct users per `activity_date` (the event's UTC date), `account_id`
